@@ -1,0 +1,11 @@
+var SUGGESTION_PATTERNS = [
+  'recommended for you',
+  'suggested for you',
+  'because you follow',
+  'promoted',
+  'sponsored'
+];
+
+if (typeof module !== 'undefined') {
+  module.exports = { SUGGESTION_PATTERNS: SUGGESTION_PATTERNS };
+}
