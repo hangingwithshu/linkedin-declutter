@@ -61,10 +61,32 @@
     return isFilterableLabel(labelText, SUGGESTION_PATTERNS);
   }
 
+  var HIDDEN_MARKER = 'data-linkedin-declutter-hidden';
+
+  // LinkedIn's feed is a virtualized list (each item carries role="listitem");
+  // the list re-syncs its DOM to its own model on every re-render, so a
+  // removed node it still expects to exist gets silently re-inserted. Hiding
+  // via CSS instead of removing avoids fighting that reconciliation, and
+  // hiding at the listitem level (rather than a nested wrapper) collapses the
+  // whole slot instead of leaving an empty shell.
+  function closestListItem(el) {
+    var node = el;
+    while (node && node !== document.body) {
+      if (node.getAttribute && node.getAttribute('role') === 'listitem') {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
   function processPost(postNode) {
     if (!filteringEnabled) return;
+    var target = closestListItem(postNode) || postNode;
+    if (target.hasAttribute(HIDDEN_MARKER)) return;
     if (shouldFilterPost(postNode)) {
-      postNode.remove();
+      target.style.setProperty('display', 'none', 'important');
+      target.setAttribute(HIDDEN_MARKER, 'true');
     }
   }
 
