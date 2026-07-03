@@ -1,4 +1,5 @@
 (function () {
+  // Legacy/alternate markup some accounts or A/B tests may still serve.
   var FEED_POST_SELECTOR = '[data-urn^="urn:li:activity"], [data-urn^="urn:li:aggregate"]';
 
   var LABEL_SELECTORS = [
@@ -7,6 +8,32 @@
     '.update-components-actor__supplementary-actor-info',
     '.feed-shared-actor__sub-description'
   ];
+
+  // Every feed post carries a visually-hidden "Feed post" <h2> for screen
+  // readers, sitting at the top of the post card. This is a more stable
+  // anchor than LinkedIn's per-build hashed CSS classes.
+  function isPostHeading(el) {
+    return el.tagName === 'H2' && el.textContent.trim() === 'Feed post';
+  }
+
+  function findPostContainers(root) {
+    var containers = [];
+    var headings = root.querySelectorAll('h2');
+    for (var i = 0; i < headings.length; i++) {
+      if (isPostHeading(headings[i]) && headings[i].parentElement) {
+        containers.push(headings[i].parentElement);
+      }
+    }
+    if (root.querySelectorAll) {
+      var legacy = root.querySelectorAll(FEED_POST_SELECTOR);
+      for (var j = 0; j < legacy.length; j++) {
+        if (containers.indexOf(legacy[j]) === -1) {
+          containers.push(legacy[j]);
+        }
+      }
+    }
+    return containers;
+  }
 
   var filteringEnabled = true;
 
@@ -17,6 +44,15 @@
         return el.textContent;
       }
     }
+
+    // LinkedIn separates a post's suggestion/promoted label from the rest of
+    // the post with a presentational <hr>. The element right before it holds
+    // the label text -- empty for an ordinary organic post.
+    var divider = postNode.querySelector('hr');
+    if (divider && divider.previousElementSibling) {
+      return divider.previousElementSibling.textContent || '';
+    }
+
     return '';
   }
 
@@ -33,7 +69,7 @@
   }
 
   function scanExisting() {
-    var posts = document.querySelectorAll(FEED_POST_SELECTOR);
+    var posts = findPostContainers(document);
     for (var i = 0; i < posts.length; i++) {
       processPost(posts[i]);
     }
@@ -47,12 +83,15 @@
         var node = addedNodes[n];
         if (node.nodeType !== 1) continue;
 
+        if (isPostHeading(node) && node.parentElement) {
+          processPost(node.parentElement);
+        }
         if (node.matches && node.matches(FEED_POST_SELECTOR)) {
           processPost(node);
         }
 
         if (node.querySelectorAll) {
-          var nested = node.querySelectorAll(FEED_POST_SELECTOR);
+          var nested = findPostContainers(node);
           for (var i = 0; i < nested.length; i++) {
             processPost(nested[i]);
           }
