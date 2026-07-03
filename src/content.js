@@ -62,17 +62,24 @@
   }
 
   function init() {
+    var receivedUpdate = false;
+
+    // Registered before the get() below so a toggle that lands while the get()
+    // is in flight is never clobbered by that get()'s now-stale result.
+    chrome.storage.onChanged.addListener(function (changes, areaName) {
+      if (areaName !== 'local' || !changes.filteringEnabled) return;
+      receivedUpdate = true;
+      filteringEnabled = changes.filteringEnabled.newValue;
+    });
+
     chrome.storage.local.get({ filteringEnabled: true }, function (result) {
-      filteringEnabled = result.filteringEnabled;
+      if (!receivedUpdate) {
+        filteringEnabled = result.filteringEnabled;
+      }
       scanExisting();
 
       var observer = new MutationObserver(handleMutations);
       observer.observe(document.body, { childList: true, subtree: true });
-    });
-
-    chrome.storage.onChanged.addListener(function (changes, areaName) {
-      if (areaName !== 'local' || !changes.filteringEnabled) return;
-      filteringEnabled = changes.filteringEnabled.newValue;
     });
   }
 

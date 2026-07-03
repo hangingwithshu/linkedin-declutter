@@ -22,3 +22,7 @@ test('matches a pattern as a substring within a longer label', () => {
 test('does not match an empty label', () => {
   assert.equal(isFilterableLabel('', SUGGESTION_PATTERNS), false);
 });
+
+test('matches against a pattern list entry with non-lowercase characters', () => {
+  assert.equal(isFilterableLabel('Promoted', ['Sponsored', 'Promoted']), true);
+});
