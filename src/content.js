@@ -1,4 +1,6 @@
 (function () {
+  console.log('[LinkedIn Feed Filter] content script file loaded');
+
   // Legacy/alternate markup some accounts or A/B tests may still serve.
   var FEED_POST_SELECTOR = '[data-urn^="urn:li:activity"], [data-urn^="urn:li:aggregate"]';
 
@@ -92,9 +94,23 @@
 
   function scanExisting() {
     var posts = findPostContainers(document);
+    var filteredCount = 0;
     for (var i = 0; i < posts.length; i++) {
-      processPost(posts[i]);
+      try {
+        var before = filteringEnabled;
+        var target = closestListItem(posts[i]) || posts[i];
+        var alreadyHidden = target.hasAttribute(HIDDEN_MARKER);
+        processPost(posts[i]);
+        if (!alreadyHidden && target.hasAttribute(HIDDEN_MARKER)) filteredCount++;
+      } catch (err) {
+        console.error('[LinkedIn Feed Filter] error processing post', i, err);
+      }
     }
+    console.log(
+      '[LinkedIn Feed Filter] initial scan complete: filteringEnabled=' +
+        filteringEnabled + ', posts found=' + posts.length +
+        ', newly filtered=' + filteredCount
+    );
   }
 
   function handleMutations(mutations) {
@@ -123,6 +139,7 @@
   }
 
   function init() {
+    console.log('[LinkedIn Feed Filter] init() starting');
     var receivedUpdate = false;
 
     // Registered before the get() below so a toggle that lands while the get()
@@ -134,6 +151,7 @@
     });
 
     chrome.storage.local.get({ filteringEnabled: true }, function (result) {
+      console.log('[LinkedIn Feed Filter] storage.local.get callback fired, result=', result, 'lastError=', chrome.runtime.lastError);
       if (!receivedUpdate) {
         filteringEnabled = result.filteringEnabled;
       }
@@ -141,8 +159,13 @@
 
       var observer = new MutationObserver(handleMutations);
       observer.observe(document.body, { childList: true, subtree: true });
+      console.log('[LinkedIn Feed Filter] MutationObserver attached');
     });
   }
 
-  init();
+  try {
+    init();
+  } catch (err) {
+    console.error('[LinkedIn Feed Filter] init() threw synchronously', err);
+  }
 })();
