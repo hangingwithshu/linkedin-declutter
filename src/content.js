@@ -113,28 +113,47 @@
     );
   }
 
+  var mutationCallCount = 0;
+  var mutationAddedNodeTotal = 0;
+  var mutationHeadingMatches = 0;
+
   function handleMutations(mutations) {
+    mutationCallCount++;
     if (!filteringEnabled) return;
-    for (var m = 0; m < mutations.length; m++) {
-      var addedNodes = mutations[m].addedNodes;
-      for (var n = 0; n < addedNodes.length; n++) {
-        var node = addedNodes[n];
-        if (node.nodeType !== 1) continue;
+    try {
+      for (var m = 0; m < mutations.length; m++) {
+        var addedNodes = mutations[m].addedNodes;
+        mutationAddedNodeTotal += addedNodes.length;
+        for (var n = 0; n < addedNodes.length; n++) {
+          var node = addedNodes[n];
+          if (node.nodeType !== 1) continue;
 
-        if (isPostHeading(node) && node.parentElement) {
-          processPost(node.parentElement);
-        }
-        if (node.matches && node.matches(FEED_POST_SELECTOR)) {
-          processPost(node);
-        }
+          if (isPostHeading(node) && node.parentElement) {
+            mutationHeadingMatches++;
+            processPost(node.parentElement);
+          }
+          if (node.matches && node.matches(FEED_POST_SELECTOR)) {
+            processPost(node);
+          }
 
-        if (node.querySelectorAll) {
-          var nested = findPostContainers(node);
-          for (var i = 0; i < nested.length; i++) {
-            processPost(nested[i]);
+          if (node.querySelectorAll) {
+            var nested = findPostContainers(node);
+            if (nested.length) mutationHeadingMatches += nested.length;
+            for (var i = 0; i < nested.length; i++) {
+              processPost(nested[i]);
+            }
           }
         }
       }
+    } catch (err) {
+      console.error('[LinkedIn Feed Filter] handleMutations threw', err);
+    }
+    if (mutationCallCount % 10 === 0 || mutationHeadingMatches > 0) {
+      console.log(
+        '[LinkedIn Feed Filter] mutation batches=' + mutationCallCount +
+          ', added nodes seen=' + mutationAddedNodeTotal +
+          ', post headings matched=' + mutationHeadingMatches
+      );
     }
   }
 
