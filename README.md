@@ -69,3 +69,16 @@ This is a personal-use tool, not published to the Chrome Web Store. LinkedIn's
 DOM structure and CSS classes change over time and across A/B tests; if
 filtering stops working, the selectors in `src/content.js` are the first
 place to check.
+
+## Disclaimer
+
+This is an independent personal project, not affiliated with, endorsed by,
+or supported by LinkedIn Corporation. It works by reading and hiding elements
+in the page you already loaded in your own browser; it doesn't collect,
+transmit, or store any of your data. Because it depends on LinkedIn's
+unofficial DOM structure, it can silently stop working after a LinkedIn
+redesign, use at your own risk.
+
+## License
+
+[MIT](LICENSE)
