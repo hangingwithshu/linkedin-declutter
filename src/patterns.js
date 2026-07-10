@@ -3,7 +3,8 @@ var SUGGESTION_PATTERNS = [
   'suggested for you',
   'because you follow',
   'promoted',
-  'sponsored'
+  'sponsored',
+  'voices worth following'
 ];
 
 if (typeof module !== 'undefined') {
