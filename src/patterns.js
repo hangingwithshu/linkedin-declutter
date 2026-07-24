@@ -4,7 +4,8 @@ var SUGGESTION_PATTERNS = [
   'because you follow',
   'promoted',
   'sponsored',
-  'voices worth following'
+  'voices worth following',
+  'from your activity'
 ];
 
 if (typeof module !== 'undefined') {
