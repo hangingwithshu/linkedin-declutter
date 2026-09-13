@@ -26,3 +26,7 @@ test('does not match an empty label', () => {
 test('matches against a pattern list entry with non-lowercase characters', () => {
   assert.equal(isFilterableLabel('Promoted', ['Sponsored', 'Promoted']), true);
 });
+
+test('matches a "Followed by" connection label', () => {
+  assert.equal(isFilterableLabel('Followed by Jane Doe', SUGGESTION_PATTERNS), true);
+});
